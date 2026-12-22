@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate HTML files parse
+        run: |
+          python - <<'EOF'
+          from html.parser import HTMLParser
+          import pathlib
+          files = sorted(pathlib.Path(".").glob("*.html"))
+          assert files, "no HTML files found"
+          for f in files:
+              HTMLParser().feed(f.read_text(errors="ignore"))
+              print(f"{f}: OK")
+          EOF
